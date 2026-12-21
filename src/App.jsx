@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert, Avatar, Box, Button, Chip, Dialog, DialogActions, DialogContent,
   DialogTitle, Divider, Drawer, IconButton, MenuItem, Select, Snackbar, Stack,
-  Switch, TextField, Tooltip, Typography, ThemeProvider, createTheme, CssBaseline
+  Switch, Menu, TextField, Tooltip, Typography, ThemeProvider, createTheme, CssBaseline
 } from '@mui/material';
 import {
   Add, ChevronLeft, ChevronRight, Close, DarkMode, Delete, Edit,
@@ -66,9 +66,10 @@ const holidayFor = (date) => getBrazilHolidays(date.getFullYear()).find(h => fmt
 
 const defaults = {
   team: [
-    {id:'andrey', name:'Andrey', color:'#16c8ff', active:true},
-    {id:'vinicius', name:'Vinicius', color:'#ff4f81', active:true},
-    {id:'jonatas', name:'Jonatas', color:'#42d392', active:true},
+    {id:'andrey', name:'Andrey', color:'#22c55e', active:true},
+    {id:'vinicius', name:'Vinicius', color:'#a855f7', active:true},
+    {id:'jonatas', name:'Jonatas', color:'#ef4444', active:true},
+    {id:'nerivaldo', name:'Nerivaldo', color:'#f97316', active:true},
   ],
   marks: {},
 };
@@ -85,30 +86,23 @@ function mergeData(value) {
 const GROUPS = [['H', 'Hora extra'], ['T', 'Trabalha'], ['F', 'Folga']];
 const OPTIONS = [['', 'Sem marcação'], ['T', 'Trabalha'], ['H', 'Trabalha + hora extra'], ['F', 'Folga']];
 
-// [efeito, cor 1, cor 2, enfeites]
-const THEMES = {
-  'Confraternização Universal': ['fireworks','#312e81','#0b1026',['🥂','✨']],
-  'Paixão de Cristo': ['float','#6b21a8','#2e1065',['✝️','🕊️']],
-  'Tiradentes': ['float','#15803d','#854d0e',['🇧🇷','📜']],
-  'Dia Mundial do Trabalho': ['float','#c2410c','#7c2d12',['🛠️','👷']],
-  'São João': ['flags','#b45309','#7f1d1d',['🔥','🌽','🪗']],
-  'Independência da Bahia': ['float','#1d4ed8','#b91c1c',['🎺','⭐']],
-  'Independência do Brasil': ['float','#15803d','#a16207',['🇧🇷','🎆']],
-  'Nossa Senhora Aparecida': ['float','#1e40af','#172554',['👑','🙏','✨']],
-  'Finados': ['float','#475569','#1e293b',['🕯️','🌼']],
-  'Proclamação da República': ['float','#166534','#1e3a8a',['🇧🇷','⭐']],
-  'Dia Nacional de Zumbi e da Consciência Negra': ['float','#166534','#7f1d1d',['✊🏿','🥁']],
-  'N. Sra. da Conceição da Praia': ['float','#0369a1','#0c4a6e',['🌊','⛵','🙏']],
-  'Natal': ['snow','#b91c1c','#14532d',['🎄','🎁','⛄']],
-};
+const ACCENT = {'Natal':'#e11d48','Confraternização Universal':'#6366f1','N. Sra. da Conceição da Praia':'#3b82f6'};
+const dots = (n, cls) => Array.from({length:n},(_,i)=><i key={i} className={cls} style={{left:`${(i*37+9)%97}%`,top:`${(i*53+7)%85}%`,animationDelay:`-${(i*0.7)%6}s`}}/>);
 
-function HolidayFx({theme}) {
-  const [effect,,,icons] = theme;
-  return <span className={`fx fx-${effect}`} aria-hidden="true">
-    {effect==='snow' && Array.from({length:14},(_,i)=><i key={i} style={{left:`${(i*37)%100}%`,animationDelay:`-${(i*0.7)%5}s`,animationDuration:`${3+i%4}s`}}>❄</i>)}
-    {effect==='fireworks' && [[20,25,'#facc15'],[75,35,'#f472b6'],[50,70,'#22d3ee']].map(([x,y,c],i)=><em key={c} style={{left:`${x}%`,top:`${y}%`,color:c,animationDelay:`${i*0.6}s`}}/>)}
-    {effect==='flags' && <u/>}
-    <span className="fx-icons">{icons.map(x=><b key={x}>{x}</b>)}</span>
+function Deco({name}) {
+  return <span className="deco" aria-hidden="true">
+    {name==='Natal' && <>{dots(22,'snow')}<svg viewBox="0 0 160 50" preserveAspectRatio="none">
+      {[[14,34],[34,22],[52,12],[112,16],[132,36],[150,26]].map(([x,h])=><path key={x} fill="#1b0a10" d={`M${x} ${50-h}l${h/4} ${h*.45}h-${h/10}l${h/4} ${h*.45}h-${h*.8}l${h/4} -${h*.45}h-${h/10}z`}/>)}
+      {[10,19,31,38,52,108,116,134,147].map((x,i)=><circle key={x} cx={x} cy={38+(i*5)%11} r="1" fill="#ffd27a"/>)}
+    </svg></>}
+    {name==='N. Sra. da Conceição da Praia' && <><span className="rays"/>{dots(9,'gold')}<svg viewBox="0 0 160 30" preserveAspectRatio="none">
+      {[0,7,14].map(y=><path key={y} fill="none" stroke="#60a5fa" strokeOpacity={.55-y/50} d={`M0 ${12+y}Q40 ${y-2} 80 ${12+y}T160 ${12+y}`}/>)}
+    </svg></>}
+    {name==='Confraternização Universal' && <svg className="sky" viewBox="0 0 100 80">
+      {[[72,24,22,'#fcd34d'],[42,16,13,'#a5b4fc'],[88,52,12,'#fcd34d']].map(([x,y,r,c],k)=><g key={k} className="burst" style={{transformOrigin:`${x}px ${y}px`,animationDelay:`${k*.8}s`}}>
+        {Array.from({length:14},(_,i)=>{const t=i*Math.PI/7; return <line key={i} x1={x+Math.cos(t)*r*.35} y1={y+Math.sin(t)*r*.35} x2={x+Math.cos(t)*r} y2={y+Math.sin(t)*r} stroke={c} strokeWidth=".8" strokeLinecap="round" strokeDasharray="4 2"/>})}
+      </g>)}
+    </svg>}
   </span>;
 }
 
@@ -119,12 +113,11 @@ function App() {
   const [data, setData] = useState(defaults);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
-  const [dark, setDark] = useState(() => {
-    const saved = localStorage.getItem('escala-theme');
-    if (saved) return saved === 'dark';
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
-  });
+  const dark = true;
   const [selected, setSelected] = useState(null);
+  const [hidden, setHidden] = useState([]);
+  const [search, setSearch] = useState(null);
+  const [menu, setMenu] = useState(null);
   const [teamOpen, setTeamOpen] = useState(false);
   const [adminsOpen, setAdminsOpen] = useState(false);
   const [admins, setAdmins] = useState([]);
@@ -227,67 +220,48 @@ function App() {
     catch (err) { setError(err.message); }
   }
 
-  return <ThemeProvider theme={muiTheme}><CssBaseline/><Box className={dark ? 'app dark' : 'app light'}>
-    <header>
-      <Box><Typography variant="h5" fontWeight={800}>Escala de Hora Extra</Typography><Typography className="muted">Painel inteligente da equipe · v9.0</Typography></Box>
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Chip icon={<CheckCircle/>} label={loading?'Conectando...':'Sincronizado'} color={loading?'default':'success'} variant="outlined" />
-        <Tooltip title={dark?'Ativar tema claro':'Ativar tema escuro'}><IconButton className="theme-toggle" onClick={()=>setDark(v=>!v)} aria-label="Alternar tema">{dark?<LightMode/>:<DarkMode/>}</IconButton></Tooltip>
-        {user ? <Button startIcon={<Logout/>} onClick={()=>signOut(auth)} variant="outlined">Sair</Button> : <Button startIcon={<Login/>} onClick={login} variant="contained">Entrar</Button>}
-      </Stack>
-    </header>
+  const shown = active.filter(p=>!hidden.includes(p.id) && p.name.toLowerCase().includes((search||'').toLowerCase()));
+  const move = n => setView(new Date(view.getFullYear(),view.getMonth()+n,1));
+  const title = monthLabel[0].toUpperCase()+monthLabel.slice(1);
+  const run = fn => () => { setMenu(null); fn(); };
 
-    <main>
-      <section className="calendar-card">
-        <div className="calendar-toolbar">
-          <Stack direction="row" spacing={1} alignItems="center">
-            <IconButton onClick={()=>setView(new Date(view.getFullYear(),view.getMonth()-1,1))}><ChevronLeft/></IconButton>
-            <Typography variant="h5" textTransform="capitalize" fontWeight={750}>{monthLabel}</Typography>
-            <IconButton onClick={()=>setView(new Date(view.getFullYear(),view.getMonth()+1,1))}><ChevronRight/></IconButton>
-          </Stack>
-          <Button startIcon={<Today/>} onClick={()=>setView(new Date(now.getFullYear(),now.getMonth(),1))}>Hoje</Button>
-        </div>
-        <div className="summary-strip">
-          <div><strong>{extraDaysCount}</strong><span>Dias com extra</span></div>
-          <div><strong>{holidayCount}</strong><span>Feriados</span></div>
-          <div><strong>{extraToday || '—'}</strong><span>Hora extra hoje</span></div>
-        </div>
-        <div className="calendar-scroll">
-        <div className="weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=><div key={x}>{x}</div>)}</div>
-        <div className="calendar-grid">
-          {cells.map(date=>{
-            const key=fmtKey(date); const h=holidayFor(date);
-            const theme=h&&THEMES[h.name]; const outside=date.getMonth()!==view.getMonth(); const isToday=key===fmtKey(today);
-            return <button key={key} className={`day ${outside?'outside':''} ${isToday?'today':''} ${h?'holiday-day':''}`} onClick={()=>setSelected(date)} style={theme?{'--h1':theme[1],'--h2':theme[2]}:undefined}>
-              {theme&&<HolidayFx theme={theme}/>}
-              <span className="day-number">{date.getDate()}</span>
-              <div className="events">
-                {h&&<div className="holiday-badge" title={h.name}><b>Feriado</b><span>{h.name}</span></div>}
-                {GROUPS.map(([code,title])=>{const list=active.filter(p=>markOf(date,p.id)===code); if(!list.length)return null;
-                  return <div key={code} className={`group group-${code}`}><b>{title}</b>{list.map(p=><span key={p.id}><i style={{background:p.color}}/>{p.name}</span>)}</div>})}
-              </div>
-            </button>
-          })}
-        </div>
-        </div>
-      </section>
+  return <ThemeProvider theme={muiTheme}><CssBaseline/><Box className="app dark nx">
+    <div className="nx-bar">
+      <button className="nx-btn" onClick={()=>move(-1)} aria-label="Mês anterior"><ChevronLeft fontSize="small"/></button>
+      <button className="nx-btn" onClick={()=>move(1)} aria-label="Próximo mês"><ChevronRight fontSize="small"/></button>
+      <h1>{title}</h1>
+      <div className="nx-space"/>
+      {active.map(p=><button key={p.id} className={`nx-pill ${hidden.includes(p.id)?'off':''}`} onClick={()=>setHidden(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><i style={{background:p.color}}/>{p.name}</button>)}
+      <button className="nx-pill" onClick={()=>isAdmin?setTeamOpen(true):setHidden([])}>+ {isAdmin?'Adicionar filtro':'Mostrar todos'}</button>
+      <button className="nx-btn" onClick={()=>setView(new Date(now.getFullYear(),now.getMonth(),1))}><Today fontSize="small"/> Hoje</button>
+      {search!==null&&<input className="nx-input" autoFocus placeholder="Buscar pessoa" value={search} onChange={e=>setSearch(e.target.value)}/>}
+      <button className="nx-btn" onClick={()=>setSearch(v=>v===null?'':null)} aria-label="Buscar">⌕</button>
+      <label className="nx-btn">Mês<input className="nx-input" type="month" value={fmtKey(view).slice(0,7)} onChange={e=>e.target.value&&setView(parseKey(e.target.value+'-01'))}/></label>
+      <button className="nx-btn" onClick={e=>setMenu(e.currentTarget)} aria-label="Configurações">⚙</button>
+      <Menu anchorEl={menu} open={!!menu} onClose={()=>setMenu(null)}>
+        {isAdmin&&<MenuItem onClick={run(()=>setTeamOpen(true))}>Equipe</MenuItem>}
+        {isAdmin&&<MenuItem onClick={run(()=>setAdminsOpen(true))}>Administradores</MenuItem>}
+        <MenuItem onClick={run(()=>user?signOut(auth):login())}>{user?'Sair':'Entrar'}</MenuItem>
+      </Menu>
+    </div>
 
-      <aside>
-        <div className="panel hero-panel">
-          <span className="eyebrow">HOJE · {ptDate(today)}</span>
-          <Typography variant="h5" fontWeight={900}>{extraToday || 'Sem hora extra marcada'}</Typography>
-          <Typography className="muted">Trabalhando: {active.filter(p=>['T','H'].includes(markOf(today,p.id))).map(p=>p.name).join(', ') || 'ninguém marcado'}</Typography>
-          <div className="access-pill">{user ? (isAdmin?'● Administrador conectado':'● Somente visualização') : '● Visualização pública'}</div>
-        </div>
-        <div className="panel">
-          <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6" fontWeight={800}>Equipe</Typography>{isAdmin&&<IconButton onClick={()=>setTeamOpen(true)}><Edit/></IconButton>}</Stack>
-          <Stack spacing={1.2} mt={2}>{data.team.map(p=><Stack key={p.id} direction="row" spacing={1.3} alignItems="center"><Avatar sx={{width:28,height:28,bgcolor:p.color}}>{p.name[0]}</Avatar><Typography>{p.name}</Typography>{!p.active&&<Chip size="small" label="Inativo"/>}</Stack>)}</Stack>
-        </div>
-        {isAdmin&&<Stack spacing={1}>
-          <Button fullWidth variant="outlined" startIcon={<AdminPanelSettings/>} onClick={()=>setAdminsOpen(true)}>Gerenciar administradores</Button>
-        </Stack>}
-      </aside>
-    </main>
+    <div className="nx-kpis">
+      {[['◷',extraDaysCount,'Dias com extra'],['▦',holidayCount,'Feriados'],['↗',extraToday||'—','Hora extra hoje']].map(([icon,v,label])=><div key={label}><em>{icon}</em><span><strong>{v}</strong><small>{label}</small></span></div>)}
+    </div>
+
+    <div className="nx-scroll"><div className="nx-grid">
+      {['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].map(x=><div key={x} className="nx-week">{x}</div>)}
+      {cells.map(date=>{
+        const key=fmtKey(date); const h=holidayFor(date); const isToday=key===fmtKey(today);
+        return <button key={key} className={`nx-day ${date.getMonth()!==view.getMonth()?'outside':''} ${isToday?'today':''} ${h?'holiday':''}`} style={h?{'--h':ACCENT[h.name]||'#14b8a6'}:undefined} onClick={()=>setSelected(date)}>
+          {h&&<Deco name={h.name}/>}
+          <span className="nx-num">{date.getDate()}{isToday&&<b>HOJE</b>}</span>
+          {h&&<><span className="nx-badge">FERIADO</span><span className="nx-name">{h.name}</span></>}
+          {GROUPS.map(([code,label])=>{const list=shown.filter(p=>markOf(date,p.id)===code); if(!list.length)return null;
+            return <span key={code} className={`nx-card nx-${code}`}><small>{label}</small>{list.map(p=><span key={p.id}><i style={{background:p.color}}/>{p.name}</span>)}</span>})}
+        </button>
+      })}
+    </div></div>
 
     <DayDialog date={selected} team={active} markOf={markOf} admin={isAdmin} onClose={()=>setSelected(null)} onChange={setMark}/>
     <TeamDialog open={teamOpen} data={data} onClose={()=>setTeamOpen(false)} onSave={async(team)=>{await persist({...data,team});setTeamOpen(false)}} />

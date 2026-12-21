@@ -127,3 +127,47 @@ html[data-theme="light"] .drawer-backdrop{background:rgba(31,49,61,.30)!importan
 @keyframes burst{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.5);opacity:0}}
 @keyframes bob{to{transform:translateY(-4px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.fx *{animation:none!important}.fx-fireworks em{opacity:.7}}
+
+/* Layout estilo Linear/Notion Calendar */
+.app.nx{display:block;max-width:none;margin:0;padding:0;min-height:100vh;background:#070b14;color:#e8edf5;font-family:Inter,system-ui,sans-serif}
+.nx button,.nx label{font-family:inherit;color:inherit;cursor:pointer}
+.nx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 22px;border-bottom:1px solid #1e2738}
+.nx-bar h1{font-size:18px;margin:0 6px}
+.nx-space{flex:1}
+.nx-btn,.nx-pill{display:inline-flex;align-items:center;gap:6px;background:#0f1624;border:1px solid #222c3f;border-radius:8px;padding:5px 9px;min-height:30px;font-size:12px}
+.nx-pill{border-radius:99px}.nx-pill.off{opacity:.35}
+.nx i{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.nx-input{background:transparent;border:0;color:inherit;color-scheme:dark;font:inherit;width:130px}
+.nx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:18px 22px}
+.nx-kpis>div{display:flex;gap:14px;align-items:center;padding:13px;border-radius:12px;border:1px solid #243049;background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(56,189,248,.09));backdrop-filter:blur(12px)}
+.nx-kpis em{font-style:normal;font-size:20px;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:rgba(148,163,184,.14);color:#7dd3fc}
+.nx-kpis strong,.nx-kpis small{display:block}.nx-kpis small{color:#8b98ad}
+.nx-scroll{overflow-x:auto}
+.nx-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:760px;gap:1px;background:#1b2436;border-top:1px solid #1b2436}
+.nx-week{background:#0d1423;text-align:center;padding:9px;font-size:11px;font-weight:700;color:#7f9cc4}
+.nx-day{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-height:118px;padding:11px;text-align:left;background:#0a101c;border:0}
+.nx-day>span:not(.deco){position:relative;z-index:1}
+.nx-day:hover{background:#0f1727}
+.nx-day.outside{opacity:.55}.nx-day.outside.holiday{opacity:.75}
+.nx-day.today{background:#0b2030;box-shadow:inset 0 0 0 2px #22d3ee,inset 0 0 24px rgba(34,211,238,.18)}
+.nx-num{display:flex;justify-content:space-between;font-weight:700}
+.nx-num b{font-size:9px;background:#22d3ee;color:#04202a;border-radius:99px;padding:3px 7px}
+.nx-day.holiday{background:linear-gradient(170deg,color-mix(in srgb,var(--h) 14%,#0a101c),color-mix(in srgb,var(--h) 34%,#0a101c));box-shadow:inset 3px 0 0 var(--h)}
+.nx-badge{align-self:flex-start;font-size:9px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--h) 30%,transparent);border:1px solid color-mix(in srgb,var(--h) 55%,transparent)}
+.nx-name{font-size:13px;font-weight:600}
+.nx-card{display:grid;gap:3px;padding:5px;border-radius:8px;border:1px solid #243049;background:rgba(17,25,40,.88)}
+.nx-card small{font-size:9px;font-weight:700;letter-spacing:.06em;color:#8b98ad}
+.nx-card>span{display:flex;gap:6px;align-items:center;padding:2px 6px;border-radius:5px;background:rgba(148,163,184,.1);font-size:11px;font-weight:600}
+.nx-F{border-color:#854d0e;background:rgba(113,75,10,.5)}.nx-F small{color:#fbbf24}
+.nx-H{border-color:#0e7490;background:rgba(14,116,144,.3)}.nx-H small{color:#67e8f9}
+.deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.deco svg{position:absolute;left:0;bottom:0;width:100%;height:44%}
+.deco svg.sky{top:0;height:100%}
+.deco .snow{position:absolute;width:2px;height:2px;background:#fff;opacity:.6;animation:nx-fall 6s linear infinite}
+.deco .gold{position:absolute;width:2px;height:2px;background:#fcd34d;box-shadow:0 0 6px #fcd34d;animation:nx-glow 3s ease-in-out infinite}
+.rays{position:absolute;inset:0;background:repeating-conic-gradient(from 100deg at 0 0,rgba(96,165,250,.22) 0 5deg,transparent 5deg 13deg);mask-image:linear-gradient(135deg,#000,transparent 70%)}
+.burst{animation:nx-burst 3.2s ease-out infinite}
+@keyframes nx-fall{to{transform:translate(6px,40px);opacity:0}}
+@keyframes nx-glow{50%{opacity:.15}}
+@keyframes nx-burst{0%{transform:scale(.5);opacity:0}35%{opacity:.9}100%{transform:scale(1.1);opacity:.3}}
+@media (prefers-reduced-motion:reduce){.deco *{animation:none!important}}

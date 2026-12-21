@@ -82,9 +82,7 @@ function mergeData(value) {
   };
 }
 
-// Ordem do clique: vazio -> trabalha -> trabalha + hora extra -> folga -> vazio
-const NEXT = { '': 'T', T: 'H', H: 'F', F: '' };
-const LABEL = { T: 'T', H: 'T + HE', F: 'F' };
+const OPTIONS = [['', 'Sem marcação'], ['T', 'Trabalha'], ['H', 'Trabalha + hora extra'], ['F', 'Folga']];
 
 function App() {
   const now = new Date();
@@ -98,6 +96,7 @@ function App() {
     if (saved) return saved === 'dark';
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
   });
+  const [selected, setSelected] = useState(null);
   const [teamOpen, setTeamOpen] = useState(false);
   const [adminsOpen, setAdminsOpen] = useState(false);
   const [admins, setAdmins] = useState([]);
@@ -177,19 +176,22 @@ function App() {
     } catch (err) { setError(err.message); }
   }
 
-  const days = Array.from(
-    {length: new Date(view.getFullYear(), view.getMonth()+1, 0).getDate()},
-    (_, i) => new Date(view.getFullYear(), view.getMonth(), i+1));
+  const cells = useMemo(() => {
+    const first = new Date(view.getFullYear(),view.getMonth(),1);
+    const start = new Date(first); start.setDate(1-first.getDay());
+    return Array.from({length:42},(_,i)=>{ const d=new Date(start); d.setDate(start.getDate()+i); return d; });
+  }, [view]);
   const monthLabel = view.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
   const active = data.team.filter(p=>p.active);
   const markOf = (date, id) => data.marks[fmtKey(date)]?.[id] || '';
-  const count = (date, codes) => active.filter(p=>codes.includes(markOf(date,p.id))).length;
   const extraToday = active.filter(p=>markOf(today,p.id)==='H').map(p=>p.name).join(' + ');
+  const monthDays = cells.filter(d=>d.getMonth()===view.getMonth());
+  const extraDaysCount = monthDays.filter(d=>active.some(p=>markOf(d,p.id)==='H')).length;
+  const holidayCount = monthDays.filter(d=>holidayFor(d)).length;
 
-  function cycle(date, id) {
+  function setMark(date, id, code) {
     const key = fmtKey(date);
-    const marks = {...data.marks, [key]: {...data.marks[key], [id]: NEXT[markOf(date,id)]}};
-    persist({...data, marks}, '');
+    persist({...data, marks: {...data.marks, [key]: {...data.marks[key], [id]: code}}}, '');
   }
 
   async function login() {
@@ -199,7 +201,7 @@ function App() {
 
   return <ThemeProvider theme={muiTheme}><CssBaseline/><Box className={dark ? 'app dark' : 'app light'}>
     <header>
-      <Box><Typography variant="h5" fontWeight={800}>Escala da Equipe</Typography><Typography className="muted">Painel inteligente da equipe · v9.0</Typography></Box>
+      <Box><Typography variant="h5" fontWeight={800}>Escala de Hora Extra</Typography><Typography className="muted">Painel inteligente da equipe · v9.0</Typography></Box>
       <Stack direction="row" spacing={1} alignItems="center">
         <Chip icon={<CheckCircle/>} label={loading?'Conectando...':'Sincronizado'} color={loading?'default':'success'} variant="outlined" />
         <Tooltip title={dark?'Ativar tema claro':'Ativar tema escuro'}><IconButton className="theme-toggle" onClick={()=>setDark(v=>!v)} aria-label="Alternar tema">{dark?<LightMode/>:<DarkMode/>}</IconButton></Tooltip>
@@ -207,7 +209,7 @@ function App() {
       </Stack>
     </header>
 
-    <main className="roster-main">
+    <main>
       <section className="calendar-card">
         <div className="calendar-toolbar">
           <Stack direction="row" spacing={1} alignItems="center">
@@ -215,36 +217,49 @@ function App() {
             <Typography variant="h5" textTransform="capitalize" fontWeight={750}>{monthLabel}</Typography>
             <IconButton onClick={()=>setView(new Date(view.getFullYear(),view.getMonth()+1,1))}><ChevronRight/></IconButton>
           </Stack>
-          <Stack direction="row" spacing={1}>
-            <Button startIcon={<Today/>} onClick={()=>setView(new Date(now.getFullYear(),now.getMonth(),1))}>Hoje</Button>
-            {isAdmin&&<Button startIcon={<Edit/>} onClick={()=>setTeamOpen(true)}>Equipe</Button>}
-            {isAdmin&&<Button startIcon={<AdminPanelSettings/>} onClick={()=>setAdminsOpen(true)}>Administradores</Button>}
-          </Stack>
+          <Button startIcon={<Today/>} onClick={()=>setView(new Date(now.getFullYear(),now.getMonth(),1))}>Hoje</Button>
         </div>
-        <Typography className="muted" mb={1.5}>Hora extra hoje: <strong>{extraToday || 'ninguém marcado'}</strong>. T = trabalha · T + HE = faz hora extra · F = folga{isAdmin&&' · clique na célula para alterar'}</Typography>
-        <div className="roster-scroll">
-          <table className="roster">
-            <thead><tr>
-              <th>Colaborador</th>
-              {days.map(d=>{const h=holidayFor(d); return <th key={fmtKey(d)} title={h?.name} className={`${fmtKey(d)===fmtKey(today)?'is-today':''} ${h?'is-holiday':''}`}>
-                <small>{d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</small><b>{d.getDate()}</b>{h&&<small>Feriado</small>}
-              </th>})}
-            </tr></thead>
-            <tbody>
-              {active.map(p=><tr key={p.id}>
-                <th><span className="dot" style={{background:p.color}}/> {p.name}</th>
-                {days.map(d=>{const m=markOf(d,p.id); const h=holidayFor(d); return <td key={fmtKey(d)}>
-                  <button className={`mark mark-${m||(h?'holiday':'empty')}`} disabled={!isAdmin} onClick={()=>cycle(d,p.id)} aria-label={`${p.name} em ${ptDate(d)}: ${LABEL[m]||'sem marcação'}`}>{LABEL[m]||(h?'Fer.':'–')}</button>
-                </td>})}
-              </tr>)}
-              <tr><th>Trabalhando</th>{days.map(d=><td key={fmtKey(d)}>{count(d,['T','H'])}</td>)}</tr>
-              <tr><th>Hora extra</th>{days.map(d=><td key={fmtKey(d)}>{count(d,['H'])}</td>)}</tr>
-            </tbody>
-          </table>
+        <div className="summary-strip">
+          <div><strong>{extraDaysCount}</strong><span>Dias com extra</span></div>
+          <div><strong>{holidayCount}</strong><span>Feriados</span></div>
+          <div><strong>{extraToday || '—'}</strong><span>Hora extra hoje</span></div>
+        </div>
+        <div className="weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=><div key={x}>{x}</div>)}</div>
+        <div className="calendar-grid">
+          {cells.map(date=>{
+            const key=fmtKey(date); const h=holidayFor(date);
+            const outside=date.getMonth()!==view.getMonth(); const isToday=key===fmtKey(today);
+            return <button key={key} className={`day ${outside?'outside':''} ${isToday?'today':''} ${h?'holiday-day':''}`} onClick={()=>setSelected(date)}>
+              <span className="day-number">{date.getDate()}</span>
+              <div className="events">
+                {h&&<div className="event holiday"><span>★</span> {h.name}</div>}
+                {active.map(p=>{const m=markOf(date,p.id); if(!m)return null; return m==='F'
+                  ? <div key={p.id} className="event none">{p.name} · Folga</div>
+                  : <div key={p.id} className="event" style={{'--person':p.color}}>{p.name}{m==='H'&&<strong> · HE</strong>}</div>})}
+              </div>
+            </button>
+          })}
         </div>
       </section>
+
+      <aside>
+        <div className="panel hero-panel">
+          <span className="eyebrow">HOJE · {ptDate(today)}</span>
+          <Typography variant="h5" fontWeight={900}>{extraToday || 'Sem hora extra marcada'}</Typography>
+          <Typography className="muted">Trabalhando: {active.filter(p=>['T','H'].includes(markOf(today,p.id))).map(p=>p.name).join(', ') || 'ninguém marcado'}</Typography>
+          <div className="access-pill">{user ? (isAdmin?'● Administrador conectado':'● Somente visualização') : '● Visualização pública'}</div>
+        </div>
+        <div className="panel">
+          <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6" fontWeight={800}>Equipe</Typography>{isAdmin&&<IconButton onClick={()=>setTeamOpen(true)}><Edit/></IconButton>}</Stack>
+          <Stack spacing={1.2} mt={2}>{data.team.map(p=><Stack key={p.id} direction="row" spacing={1.3} alignItems="center"><Avatar sx={{width:28,height:28,bgcolor:p.color}}>{p.name[0]}</Avatar><Typography>{p.name}</Typography>{!p.active&&<Chip size="small" label="Inativo"/>}</Stack>)}</Stack>
+        </div>
+        {isAdmin&&<Stack spacing={1}>
+          <Button fullWidth variant="outlined" startIcon={<AdminPanelSettings/>} onClick={()=>setAdminsOpen(true)}>Gerenciar administradores</Button>
+        </Stack>}
+      </aside>
     </main>
 
+    <DayDialog date={selected} team={active} markOf={markOf} admin={isAdmin} onClose={()=>setSelected(null)} onChange={setMark}/>
     <TeamDialog open={teamOpen} data={data} onClose={()=>setTeamOpen(false)} onSave={async(team)=>{await persist({...data,team});setTeamOpen(false)}} />
     <AdminsDialog
       open={adminsOpen}
@@ -269,6 +284,28 @@ function App() {
     <Snackbar open={!!toast} autoHideDuration={3000} onClose={()=>setToast('')} message={toast}/>
     <Snackbar open={!!error} autoHideDuration={6000} onClose={()=>setError('')}><Alert severity="error" onClose={()=>setError('')}>{error}</Alert></Snackbar>
   </Box></ThemeProvider>
+}
+
+function DayDialog({date,team,markOf,admin,onClose,onChange}) {
+  return <Drawer anchor="right" open={!!date} onClose={onClose} PaperProps={{className:'day-drawer'}} BackdropProps={{className:'drawer-backdrop'}}>
+    {date&&<Box className="drawer-shell">
+      <Box className="drawer-head">
+        <Box><span className="eyebrow">EDITAR ESCALA</span><Typography variant="h5" fontWeight={900}>{ptDate(date)}</Typography></Box>
+        <IconButton onClick={onClose}><Close/></IconButton>
+      </Box>
+      <Box className="drawer-content">
+        {!admin&&<Alert severity="info">Você está no modo de visualização.</Alert>}
+        {holidayFor(date)&&<Alert severity="warning">{holidayFor(date).name}</Alert>}
+        {team.map(p=><Box key={p.id} className="drawer-section">
+          <Stack direction="row" spacing={1.3} alignItems="center" mb={1}><Avatar sx={{bgcolor:p.color,width:32,height:32}}>{p.name[0]}</Avatar><Typography fontWeight={900}>{p.name}</Typography></Stack>
+          <Select fullWidth size="small" displayEmpty disabled={!admin} value={markOf(date,p.id)} onChange={e=>onChange(date,p.id,e.target.value)}>
+            {OPTIONS.map(([v,t])=><MenuItem key={v} value={v}>{t}</MenuItem>)}
+          </Select>
+        </Box>)}
+      </Box>
+      <Box className="drawer-actions"><Box sx={{flex:1}}/><Button variant="contained" onClick={onClose}>Fechar</Button></Box>
+    </Box>}
+  </Drawer>
 }
 
 function TeamDialog({open,data,onClose,onSave}) {

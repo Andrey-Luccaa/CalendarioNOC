@@ -93,21 +93,3 @@ html[data-theme="light"] .drawer-backdrop{background:rgba(31,49,61,.30)!importan
 /* Gerenciamento de administradores */
 .admin-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-soft);border-radius:14px;background:var(--card-2)}
 .admin-row:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));transform:translateY(-1px);box-shadow:0 10px 25px var(--glow)}
-
-/* Escala por colaborador */
-.app main.roster-main{display:block;max-width:100%}
-.roster-main .calendar-card{min-width:0}
-.roster-scroll{overflow-x:auto}
-.roster{border-collapse:collapse;min-width:100%}
-.roster th,.roster td{padding:6px 3px;text-align:center;border-bottom:1px solid rgba(128,140,150,.25)}
-.roster th:first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap;padding-right:14px;background:#0a0f14}
-.light .roster th:first-child{background:#fff}
-.roster thead small{display:block;font-size:10px;opacity:.7;text-transform:capitalize}
-.roster .is-today{background:rgba(255,60,80,.2)}
-.roster .is-holiday{border-bottom:2px solid #e11d48}
-.mark{width:46px;height:48px;border-radius:8px;border:1px solid rgba(128,140,150,.3);background:transparent;color:inherit;font:700 11px inherit;cursor:pointer}
-.mark:disabled{cursor:default}
-.mark-T{background:#06b6d4;color:#04141a}
-.mark-H{background:#8b5cf6;color:#fff}
-.mark-F{background:#facc15;color:#1c1600}
-.mark-holiday{background:#9d174d;color:#fff}

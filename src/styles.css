@@ -197,3 +197,4 @@ html[data-theme="light"] .drawer-backdrop{background:rgba(31,49,61,.30)!importan
 .halo{inset:0;background:radial-gradient(circle at 70% 35%,#7dd3fc55,transparent 60%)}
 @keyframes nx-rise{to{transform:translateY(-22px);opacity:.15}}
 @media (prefers-reduced-motion:reduce){.deco>span{animation:none!important}}
+.nx .nx-login{background:#2563eb;border-color:#3b82f6;font-weight:700}

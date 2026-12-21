@@ -256,7 +256,13 @@ function App() {
 
   async function login() {
     try { await signInWithPopup(auth, googleProvider); }
-    catch (err) { setError(err.message); }
+    catch (err) {
+      const messages = {
+        'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere os pop-ups deste site.',
+        'auth/unauthorized-domain': `O domínio ${window.location.hostname} não está autorizado no Firebase.`,
+      };
+      setError(messages[err.code] || err.message);
+    }
   }
 
   const shown = active.filter(p=>!hidden.includes(p.id) && p.name.toLowerCase().includes((search||'').toLowerCase()));
@@ -276,11 +282,14 @@ function App() {
       {search!==null&&<input className="nx-input" autoFocus placeholder="Buscar pessoa" value={search} onChange={e=>setSearch(e.target.value)}/>}
       <button className="nx-btn" onClick={()=>setSearch(v=>v===null?'':null)} aria-label="Buscar">⌕</button>
       <label className="nx-btn">Mês<input className="nx-input" type="month" value={fmtKey(view).slice(0,7)} onChange={e=>e.target.value&&setView(parseKey(e.target.value+'-01'))}/></label>
+      {user
+        ? <button className="nx-btn" onClick={()=>signOut(auth)} title={user.email}><Logout fontSize="small"/> Sair</button>
+        : <button className="nx-btn nx-login" onClick={login}><Login fontSize="small"/> Entrar com Google</button>}
       <button className="nx-btn" onClick={e=>setMenu(e.currentTarget)} aria-label="Configurações">⚙</button>
       <Menu anchorEl={menu} open={!!menu} onClose={()=>setMenu(null)}>
         {isAdmin&&<MenuItem onClick={run(()=>setTeamOpen(true))}>Equipe</MenuItem>}
         {isAdmin&&<MenuItem onClick={run(()=>setAdminsOpen(true))}>Administradores</MenuItem>}
-        <MenuItem onClick={run(()=>user?signOut(auth):login())}>{user?'Sair':'Entrar'}</MenuItem>
+        {!isAdmin&&<MenuItem disabled>Sem opções de administrador</MenuItem>}
       </Menu>
     </div>
 

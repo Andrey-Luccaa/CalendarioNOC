@@ -85,6 +85,33 @@ function mergeData(value) {
 const GROUPS = [['H', 'Hora extra'], ['T', 'Trabalha'], ['F', 'Folga']];
 const OPTIONS = [['', 'Sem marcação'], ['T', 'Trabalha'], ['H', 'Trabalha + hora extra'], ['F', 'Folga']];
 
+// [efeito, cor 1, cor 2, enfeites]
+const THEMES = {
+  'Confraternização Universal': ['fireworks','#312e81','#0b1026',['🥂','✨']],
+  'Paixão de Cristo': ['float','#6b21a8','#2e1065',['✝️','🕊️']],
+  'Tiradentes': ['float','#15803d','#854d0e',['🇧🇷','📜']],
+  'Dia Mundial do Trabalho': ['float','#c2410c','#7c2d12',['🛠️','👷']],
+  'São João': ['flags','#b45309','#7f1d1d',['🔥','🌽','🪗']],
+  'Independência da Bahia': ['float','#1d4ed8','#b91c1c',['🎺','⭐']],
+  'Independência do Brasil': ['float','#15803d','#a16207',['🇧🇷','🎆']],
+  'Nossa Senhora Aparecida': ['float','#1e40af','#172554',['👑','🙏','✨']],
+  'Finados': ['float','#475569','#1e293b',['🕯️','🌼']],
+  'Proclamação da República': ['float','#166534','#1e3a8a',['🇧🇷','⭐']],
+  'Dia Nacional de Zumbi e da Consciência Negra': ['float','#166534','#7f1d1d',['✊🏿','🥁']],
+  'N. Sra. da Conceição da Praia': ['float','#0369a1','#0c4a6e',['🌊','⛵','🙏']],
+  'Natal': ['snow','#b91c1c','#14532d',['🎄','🎁','⛄']],
+};
+
+function HolidayFx({theme}) {
+  const [effect,,,icons] = theme;
+  return <span className={`fx fx-${effect}`} aria-hidden="true">
+    {effect==='snow' && Array.from({length:14},(_,i)=><i key={i} style={{left:`${(i*37)%100}%`,animationDelay:`-${(i*0.7)%5}s`,animationDuration:`${3+i%4}s`}}>❄</i>)}
+    {effect==='fireworks' && [[20,25,'#facc15'],[75,35,'#f472b6'],[50,70,'#22d3ee']].map(([x,y,c],i)=><em key={c} style={{left:`${x}%`,top:`${y}%`,color:c,animationDelay:`${i*0.6}s`}}/>)}
+    {effect==='flags' && <u/>}
+    <span className="fx-icons">{icons.map(x=><b key={x}>{x}</b>)}</span>
+  </span>;
+}
+
 function App() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -230,11 +257,12 @@ function App() {
         <div className="calendar-grid">
           {cells.map(date=>{
             const key=fmtKey(date); const h=holidayFor(date);
-            const outside=date.getMonth()!==view.getMonth(); const isToday=key===fmtKey(today);
-            return <button key={key} className={`day ${outside?'outside':''} ${isToday?'today':''} ${h?'holiday-day':''}`} onClick={()=>setSelected(date)}>
+            const theme=h&&THEMES[h.name]; const outside=date.getMonth()!==view.getMonth(); const isToday=key===fmtKey(today);
+            return <button key={key} className={`day ${outside?'outside':''} ${isToday?'today':''} ${h?'holiday-day':''}`} onClick={()=>setSelected(date)} style={theme?{'--h1':theme[1],'--h2':theme[2]}:undefined}>
+              {theme&&<HolidayFx theme={theme}/>}
               <span className="day-number">{date.getDate()}</span>
               <div className="events">
-                {h&&<div className="holiday-badge" title={h.name}><b>★ Feriado</b><span>{h.name}</span></div>}
+                {h&&<div className="holiday-badge" title={h.name}><b>Feriado</b><span>{h.name}</span></div>}
                 {GROUPS.map(([code,title])=>{const list=active.filter(p=>markOf(date,p.id)===code); if(!list.length)return null;
                   return <div key={code} className={`group group-${code}`}><b>{title}</b>{list.map(p=><span key={p.id}><i style={{background:p.color}}/>{p.name}</span>)}</div>})}
               </div>

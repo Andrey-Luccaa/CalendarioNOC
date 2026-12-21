@@ -46,16 +46,20 @@ const getBrazilHolidays = (year) => {
   const easter = easterSunday(year);
   return [
     {date:new Date(year,0,1), name:'Confraternização Universal'},
-    {date:addDays(easter,-2), name:'Paixão de Cristo'},
+    {date:addDays(easter,-2), name:'Sexta-Feira Santa'},
     {date:new Date(year,3,21), name:'Tiradentes'},
-    {date:new Date(year,4,1), name:'Dia Mundial do Trabalho'},
+    {date:new Date(year,4,1), name:'Dia do Trabalhador'},
     {date:new Date(year,8,7), name:'Independência do Brasil'},
-    {date:new Date(year,9,12), name:'Nossa Senhora Aparecida'},
+    {date:new Date(year,9,12), name:'N. Sra. Aparecida'},
     {date:new Date(year,10,2), name:'Finados'},
     {date:new Date(year,10,15), name:'Proclamação da República'},
-    {date:new Date(year,10,20), name:'Dia Nacional de Zumbi e da Consciência Negra'},
+    {date:new Date(year,10,20), name:'Consciência Negra'},
     {date:new Date(year,11,25), name:'Natal'},
-    // Feriados de Salvador/BA
+    // Salvador/BA e datas móveis
+    {date:addDays(easter,-48), name:'Carnaval', badge:'PONTO FACULTATIVO'},
+    {date:addDays(easter,-47), name:'Carnaval', badge:'PONTO FACULTATIVO'},
+    {date:easter, name:'Páscoa', badge:'DATA COMEMORATIVA'},
+    {date:addDays(easter,60), name:'Corpus Christi'},
     {date:new Date(year,5,24), name:'São João'},
     {date:new Date(year,6,2), name:'Independência da Bahia'},
     {date:new Date(year,11,8), name:'N. Sra. da Conceição da Praia'},
@@ -86,11 +90,46 @@ function mergeData(value) {
 const GROUPS = [['H', 'Hora extra'], ['T', 'Trabalha'], ['F', 'Folga']];
 const OPTIONS = [['', 'Sem marcação'], ['T', 'Trabalha'], ['H', 'Trabalha + hora extra'], ['F', 'Folga']];
 
-const ACCENT = {'Natal':'#e11d48','Confraternização Universal':'#6366f1','N. Sra. da Conceição da Praia':'#3b82f6'};
+// nome: [cor da barra, segunda cor, efeito]
+const THEME = {
+  'Natal':['#e11d48','#9f1239'], 'Confraternização Universal':['#6366f1','#4338ca'],
+  'N. Sra. da Conceição da Praia':['#3b82f6','#1d4ed8'],
+  'Carnaval':['#d946ef','#f59e0b','confetti'], 'Sexta-Feira Santa':['#6b2a5b','#4a1d45','beam'],
+  'Páscoa':['#fde68a','#6ee7b7','easter'], 'Tiradentes':['#4d7c0f','#ca8a04','monument'],
+  'Dia do Trabalhador':['#f97316','#f59e0b','sunrise'], 'Corpus Christi':['#3730a3','#4f46e5','carpet'],
+  'São João':['#ea580c','#c2410c','fire'], 'Independência da Bahia':['#2563eb','#be123c','lighthouse'],
+  'Independência do Brasil':['#10b981','#059669','aurora'], 'N. Sra. Aparecida':['#38bdf8','#0ea5e9','stars'],
+  'Finados':['#94a3b8','#1e3a5f','candles'], 'Proclamação da República':['#6b8e23','#ca8a04','arch'],
+  'Consciência Negra':['#c2603a','#b08d57','afro'],
+};
+const line = (d, c, o=.4) => <path d={d} fill="none" stroke={c} strokeOpacity={o} strokeWidth="1" vectorEffect="non-scaling-stroke"/>;
+const star = (x, y, r) => <path key={`${x}-${y}`} fill="#fde68a" fillOpacity=".7" d={`M${x} ${y-r}l${r*.3} ${r*.7}l${r*.7} ${r*.3}l-${r*.7} ${r*.3}l-${r*.3} ${r*.7}l-${r*.3} -${r*.7}l-${r*.7} -${r*.3}l${r*.7} -${r*.3}z`}/>;
+const svg = children => <svg className="sky" viewBox="0 0 100 100" preserveAspectRatio="none">{children}</svg>;
+
 const dots = (n, cls) => Array.from({length:n},(_,i)=><i key={i} className={cls} style={{left:`${(i*37+9)%97}%`,top:`${(i*53+7)%85}%`,animationDelay:`-${(i*0.7)%6}s`}}/>);
+
+function Effect({type}) {
+  switch (type) {
+    case 'confetti': return <>{dots(16,'confetti')}{dots(6,'bokeh')}{svg(<>{line('M0 70C25 40 50 95 100 55','#e879f9',.6)}{line('M0 85C35 60 65 100 100 72','#fbbf24',.6)}</>)}</>;
+    case 'beam': return <><span className="beam"/><span className="mist"/></>;
+    case 'easter': return <>{dots(10,'gold')}{svg(<g style={{filter:'drop-shadow(0 0 3px #fde68a)'}}>{line('M70 90L64 52L68 34L75 50L76 90','#fde68a',.9)}{line('M80 90L82 50L90 36L92 56L84 90','#a7f3d0',.9)}</g>)}</>;
+    case 'monument': return <><span className="diag"/>{svg(<>{line('M62 100L67 45L70 36L73 45L78 100','#eab308',.7)}{line('M54 100H86M58 94H82','#eab308',.5)}</>)}</>;
+    case 'sunrise': return <><span className="sunrise"/>{dots(10,'metal')}</>;
+    case 'carpet': return <span className="carpet"/>;
+    case 'fire': return <>{dots(14,'ember')}{svg(<>{line('M0 3Q50 18 100 3','#fed7aa')}{[8,22,36,50,64,78,92].map((x,i)=><path key={x} d={`M${x-4} ${5+(3-Math.abs(i-3))*2}h8l-4 9z`} fill={['#f97316','#facc15','#38bdf8'][i%3]} opacity=".5"/>)}<path d="M76 92q-9-10 1-24q0 9 5 11q1-7 5-10q7 15-2 23z" fill="#fb923c" opacity=".8"/>{line('M68 96L94 88M68 88L94 96','#fdba74',.8)}</>)}</>;
+    case 'lighthouse': return <><span className="bahia"/>{svg(<>{line('M0 86H100','#93c5fd')}{line('M76 86L78 56H84L86 86M77 56V50H85V56M77 50L81 45L85 50','#fecaca',.8)}{line('M76 52L40 40M86 52L100 46','#fff',.3)}{line('M0 93Q30 89 60 93T100 92','#fb7185')}</>)}</>;
+    case 'aurora': return <><span className="aurora"/><span className="aurora gold-wave"/></>;
+    case 'stars': return <><span className="halo"/>{svg([[76,22,7],[88,48,4],[62,70,3],[40,18,3],[84,80,5]].map(p=>star(...p)))}</>;
+    case 'candles': return <><span className="mist"/>{dots(8,'candle')}</>;
+    case 'arch': return <>{dots(10,'gold')}{svg(<>{line('M50 100V66Q62 46 74 66V100M74 66Q86 46 98 66V100','#d9f99d')}{line('M46 62H100M46 57H100','#fde68a')}</>)}</>;
+    case 'afro': return <><span className="sunrise amber"/><span className="afro"/></>;
+    default: return null;
+  }
+}
 
 function Deco({name}) {
   return <span className="deco" aria-hidden="true">
+    <Effect type={THEME[name]?.[2]}/>
     {name==='Natal' && <>{dots(22,'snow')}<svg viewBox="0 0 160 50" preserveAspectRatio="none">
       {[[14,34],[34,22],[52,12],[112,16],[132,36],[150,26]].map(([x,h])=><path key={x} fill="#1b0a10" d={`M${x} ${50-h}l${h/4} ${h*.45}h-${h/10}l${h/4} ${h*.45}h-${h*.8}l${h/4} -${h*.45}h-${h/10}z`}/>)}
       {[10,19,31,38,52,108,116,134,147].map((x,i)=><circle key={x} cx={x} cy={38+(i*5)%11} r="1" fill="#ffd27a"/>)}
@@ -208,7 +247,7 @@ function App() {
   const extraToday = active.filter(p=>markOf(today,p.id)==='H').map(p=>p.name).join(' + ');
   const monthDays = cells.filter(d=>d.getMonth()===view.getMonth());
   const extraDaysCount = monthDays.filter(d=>active.some(p=>markOf(d,p.id)==='H')).length;
-  const holidayCount = monthDays.filter(d=>holidayFor(d)).length;
+  const holidayCount = monthDays.filter(d=>holidayFor(d)&&!holidayFor(d).badge).length;
 
   function setMark(date, id, code) {
     const key = fmtKey(date);
@@ -253,10 +292,10 @@ function App() {
       {['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].map(x=><div key={x} className="nx-week">{x}</div>)}
       {cells.map(date=>{
         const key=fmtKey(date); const h=holidayFor(date); const isToday=key===fmtKey(today);
-        return <button key={key} className={`nx-day ${date.getMonth()!==view.getMonth()?'outside':''} ${isToday?'today':''} ${h?'holiday':''}`} style={h?{'--h':ACCENT[h.name]||'#14b8a6'}:undefined} onClick={()=>setSelected(date)}>
+        return <button key={key} className={`nx-day ${date.getMonth()!==view.getMonth()?'outside':''} ${isToday?'today':''} ${h?'holiday':''}`} style={h?{'--h':THEME[h.name]?.[0],'--h2':THEME[h.name]?.[1]}:undefined} onClick={()=>setSelected(date)}>
           {h&&<Deco name={h.name}/>}
           <span className="nx-num">{date.getDate()}{isToday&&<b>HOJE</b>}</span>
-          {h&&<><span className="nx-badge">FERIADO</span><span className="nx-name">{h.name}</span></>}
+          {h&&<><span className="nx-badge">{h.badge||'FERIADO'}</span><span className="nx-name">{h.name}</span></>}
           {GROUPS.map(([code,label])=>{const list=shown.filter(p=>markOf(date,p.id)===code); if(!list.length)return null;
             return <span key={code} className={`nx-card nx-${code}`}><small>{label}</small>{list.map(p=><span key={p.id}><i style={{background:p.color}}/>{p.name}</span>)}</span>})}
         </button>

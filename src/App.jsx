@@ -82,6 +82,7 @@ function mergeData(value) {
   };
 }
 
+const GROUPS = [['H', 'Hora extra'], ['T', 'Trabalha'], ['F', 'Folga']];
 const OPTIONS = [['', 'Sem marcação'], ['T', 'Trabalha'], ['H', 'Trabalha + hora extra'], ['F', 'Folga']];
 
 function App() {
@@ -224,6 +225,7 @@ function App() {
           <div><strong>{holidayCount}</strong><span>Feriados</span></div>
           <div><strong>{extraToday || '—'}</strong><span>Hora extra hoje</span></div>
         </div>
+        <div className="calendar-scroll">
         <div className="weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=><div key={x}>{x}</div>)}</div>
         <div className="calendar-grid">
           {cells.map(date=>{
@@ -232,13 +234,13 @@ function App() {
             return <button key={key} className={`day ${outside?'outside':''} ${isToday?'today':''} ${h?'holiday-day':''}`} onClick={()=>setSelected(date)}>
               <span className="day-number">{date.getDate()}</span>
               <div className="events">
-                {h&&<div className="event holiday"><span>★</span> {h.name}</div>}
-                {active.map(p=>{const m=markOf(date,p.id); if(!m)return null; return m==='F'
-                  ? <div key={p.id} className="event none">{p.name} · Folga</div>
-                  : <div key={p.id} className="event" style={{'--person':p.color}}>{p.name}{m==='H'&&<strong> · HE</strong>}</div>})}
+                {h&&<div className="holiday-badge" title={h.name}><b>★ Feriado</b><span>{h.name}</span></div>}
+                {GROUPS.map(([code,title])=>{const list=active.filter(p=>markOf(date,p.id)===code); if(!list.length)return null;
+                  return <div key={code} className={`group group-${code}`}><b>{title}</b>{list.map(p=><span key={p.id}><i style={{background:p.color}}/>{p.name}</span>)}</div>})}
               </div>
             </button>
           })}
+        </div>
         </div>
       </section>
 
